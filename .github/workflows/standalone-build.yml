@@ -51,6 +51,9 @@ jobs:
           version: 10.34.1
 
       - name: 의존성 설치
+        # onnxruntime-node 가 설치 중 GPU(CUDA)용 파일을 외부에서 받으려다 실패(404)하는 것을 막는다. 웹 빌드에는 필요 없음.
+        env:
+          ONNXRUNTIME_NODE_INSTALL_CUDA: skip
         run: pnpm install --frozen-lockfile
 
       - name: 단독 HTML 빌드
