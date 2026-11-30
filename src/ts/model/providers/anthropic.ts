@@ -2,6 +2,136 @@ import { LLMFlags, LLMFormat, LLMProvider, LLMTokenizer, ClaudeParameters, type 
 
 export const AnthropicModels: LLMModel[] = [
 
+    // ───── Claude 5.x (2026) ─────
+    // 공통: 적응형 사고(adaptive)만 지원, temperature 등 샘플링 파라미터 미지원(400), 어시스턴트 프리필 미지원.
+    // Fable 5.x / Opus 5.5 는 사고를 끌 수 없고, Sonnet 5.5 는 끌 때 between_tools 를 쓴다.
+    {
+        name: "Claude Fable 5.2",
+        id: 'claude-fable-5-2',
+        shortName: "Fable 5.2",
+        provider: LLMProvider.Anthropic,
+        format: LLMFormat.Anthropic,
+        flags: [
+            LLMFlags.hasImageInput,
+            LLMFlags.hasFirstSystemPrompt,
+            LLMFlags.hasStreaming,
+            LLMFlags.claudeAdaptiveThinking,
+            LLMFlags.claudeXHighEffort,
+            LLMFlags.claudeThinkingAlwaysOn
+        ],
+        parameters: [],
+        tokenizer: LLMTokenizer.Claude,
+        recommended: true
+    },
+    {
+        name: "Claude Fable 5.1",
+        id: 'claude-fable-5-1',
+        shortName: "Fable 5.1",
+        provider: LLMProvider.Anthropic,
+        format: LLMFormat.Anthropic,
+        flags: [
+            LLMFlags.hasImageInput,
+            LLMFlags.hasFirstSystemPrompt,
+            LLMFlags.hasStreaming,
+            LLMFlags.claudeAdaptiveThinking,
+            LLMFlags.claudeXHighEffort,
+            LLMFlags.claudeThinkingAlwaysOn
+        ],
+        parameters: [],
+        tokenizer: LLMTokenizer.Claude,
+        recommended: true
+    },
+    {
+        name: "Claude Fable 5",
+        id: 'claude-fable-5',
+        shortName: "Fable 5",
+        provider: LLMProvider.Anthropic,
+        format: LLMFormat.Anthropic,
+        flags: [
+            LLMFlags.hasImageInput,
+            LLMFlags.hasFirstSystemPrompt,
+            LLMFlags.hasStreaming,
+            LLMFlags.claudeAdaptiveThinking,
+            LLMFlags.claudeXHighEffort,
+            LLMFlags.claudeThinkingAlwaysOn
+        ],
+        parameters: [],
+        tokenizer: LLMTokenizer.Claude,
+        recommended: true
+    },
+    {
+        name: "Claude 5.5 Opus",
+        id: 'claude-opus-5-5',
+        shortName: "5.5 Opus",
+        provider: LLMProvider.Anthropic,
+        format: LLMFormat.Anthropic,
+        flags: [
+            LLMFlags.hasImageInput,
+            LLMFlags.hasFirstSystemPrompt,
+            LLMFlags.hasStreaming,
+            LLMFlags.claudeAdaptiveThinking,
+            LLMFlags.claudeXHighEffort,
+            LLMFlags.claudeThinkingAlwaysOn
+        ],
+        parameters: [],
+        tokenizer: LLMTokenizer.Claude,
+        recommended: true
+    },
+    {
+        name: "Claude 5.5 Sonnet",
+        id: 'claude-sonnet-5-5',
+        shortName: "5.5 Sonnet",
+        provider: LLMProvider.Anthropic,
+        format: LLMFormat.Anthropic,
+        flags: [
+            LLMFlags.hasImageInput,
+            LLMFlags.hasFirstSystemPrompt,
+            LLMFlags.hasStreaming,
+            LLMFlags.claudeAdaptiveThinking,
+            LLMFlags.claudeXHighEffort,
+            LLMFlags.claudeThinkingOffBetweenTools
+        ],
+        parameters: [],
+        tokenizer: LLMTokenizer.Claude,
+        recommended: true
+    },
+    {
+        name: "Claude 5.5 Haiku",
+        id: 'claude-haiku-5-5',
+        shortName: "5.5 Haiku",
+        provider: LLMProvider.Anthropic,
+        format: LLMFormat.Anthropic,
+        flags: [
+            LLMFlags.hasImageInput,
+            LLMFlags.hasFirstSystemPrompt,
+            LLMFlags.hasStreaming,
+            LLMFlags.claudeAdaptiveThinking,
+            LLMFlags.claudeXHighEffort,
+            LLMFlags.claudeThinkingOnByDefault
+        ],
+        parameters: [],
+        tokenizer: LLMTokenizer.Claude,
+        recommended: true
+    },
+    {
+        name: "Claude 5 Sonnet",
+        id: 'claude-sonnet-5',
+        shortName: "5 Sonnet",
+        provider: LLMProvider.Anthropic,
+        format: LLMFormat.Anthropic,
+        flags: [
+            LLMFlags.hasImageInput,
+            LLMFlags.hasFirstSystemPrompt,
+            LLMFlags.hasStreaming,
+            LLMFlags.claudeAdaptiveThinking,
+            LLMFlags.claudeXHighEffort,
+            LLMFlags.claudeThinkingOnByDefault
+        ],
+        parameters: [],
+        tokenizer: LLMTokenizer.Claude,
+        recommended: true
+    },
+
     {
         name: "Claude 5 Opus",
         id: 'claude-opus-5',

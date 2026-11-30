@@ -70,6 +70,16 @@ interface Claude3ExtendedChat {
     content: Claude3ContentBlock[]|string
 }
 
+/**
+ * 안전 분류기가 요청을 거절했을 때(stop_reason: "refusal") 사용자에게 보여 줄 문구.
+ * 최신 모델(Opus 5.5, Sonnet 5.5, Fable 5.x 등)은 HTTP 200 으로 거절을 알려 주므로 따로 확인해야 한다.
+ */
+function claudeRefusalMessage(stopDetails?: { category?: string | null, explanation?: string | null } | null){
+    const category = stopDetails?.category ? ` (분류: ${stopDetails.category})` : ''
+    const explanation = stopDetails?.explanation ? `\n${stopDetails.explanation}` : ''
+    return `[AI 가 이 요청에 대한 응답을 거절했습니다${category}]${explanation}`
+}
+
 export async function requestClaude(arg:RequestDataArgumentExtended):Promise<requestDataResponse> {
     const formated = arg.formated
     const db = getDatabase()
@@ -366,7 +376,17 @@ export async function requestClaude(arg:RequestDataArgumentExtended):Promise<req
     const thinkingType = resolveClaudeThinkingType(arg.modelInfo.flags, db.thinkingType)
 
     if(thinkingType === 'off'){
-        if(arg.modelInfo.flags.includes(LLMFlags.claudeThinkingOnByDefault)){
+        if(arg.modelInfo.flags.includes(LLMFlags.claudeThinkingAlwaysOn)){
+            // Opus 5.5 / Fable 5.x: 사고를 끄면(disabled) 400 오류가 나므로,
+            // thinking 을 보내지 않고 가장 낮은 effort 로 사고를 최소화한다.
+            delete body.thinking
+            body.output_config = { effort: 'low' }
+        }
+        else if(arg.modelInfo.flags.includes(LLMFlags.claudeThinkingOffBetweenTools)){
+            // Sonnet 5.5: disabled 는 400 이고, 사고를 끄려면 between_tools 를 쓴다. (effort 는 기본값 high 사용)
+            body.thinking = { type: 'between_tools' }
+        }
+        else if(arg.modelInfo.flags.includes(LLMFlags.claudeThinkingOnByDefault)){
             body.thinking = { type: 'disabled' }
         }
         else {
@@ -512,6 +532,14 @@ export async function requestClaude(arg:RequestDataArgumentExtended):Promise<req
             }
         }
         const contents = res?.data?.content
+        // 안전 분류기 거절: 내용 없이 오면 거절 안내를 오류로 보여 준다.
+        if(res?.data?.stop_reason === 'refusal' && (!contents || contents.length === 0)){
+            return {
+                type: 'fail',
+                result: claudeRefusalMessage(res.data.stop_details),
+                refusal: true
+            }
+        }
         if(!contents || contents.length === 0){
             return {
                 type: 'fail',
@@ -964,6 +992,15 @@ async function requestClaudeHTTP(replacerURL:string, headers:{[key:string]:strin
                             }
                         }
 
+                        // 스트리밍 중 안전 분류기 거절 (message_delta 의 stop_reason)
+                        if(parsedData?.type === 'message_delta' && parsedData?.delta?.stop_reason === 'refusal'){
+                            if(thinking){
+                                text += "</Thoughts>\n\n"
+                                thinking = false
+                            }
+                            text += (text ? '\n\n' : '') + claudeRefusalMessage(parsedData?.delta?.stop_details ?? parsedData?.stop_details)
+                        }
+
                         if(parsedData?.type === 'error'){
                             const errormsg:string = parsedData?.error?.message
                             if(errormsg && errormsg.toLocaleLowerCase().includes('overload') && db.antiServerOverloads){
@@ -1086,6 +1123,14 @@ async function requestClaudeHTTP(replacerURL:string, headers:{[key:string]:strin
         }
     }
     const contents = res?.data?.content
+    // 안전 분류기 거절: 내용 없이 오면 거절 안내를 오류로 보여 준다.
+    if(res?.data?.stop_reason === 'refusal' && (!contents || contents.length === 0)){
+        return {
+            type: 'fail',
+            result: claudeRefusalMessage(res.data.stop_details),
+            refusal: true
+        }
+    }
     if(!contents || contents.length === 0){
         return {
             type: 'fail',
