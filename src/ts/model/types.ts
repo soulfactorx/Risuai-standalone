@@ -28,7 +28,11 @@ export const LLMFlags = {
     deepSeekThinkingToggle: 24,
     noStructuredOutput: 25,
     geminiThinkingNoMinimal: 26,
-    claudeThinkingOnByDefault: 27
+    claudeThinkingOnByDefault: 27,
+    /** 사고(thinking)를 끌 수 없는 Claude 모델 (Opus 5.5, Fable 5.x). '끄기'는 사고 생략 + 가장 낮은 effort 로 보낸다. */
+    claudeThinkingAlwaysOn: 28,
+    /** '끄기'를 thinking: {type: 'between_tools'} 로 보내야 하는 Claude 모델 (Sonnet 5.5) */
+    claudeThinkingOffBetweenTools: 29
 } as const;
 export type LLMFlags = (typeof LLMFlags)[keyof typeof LLMFlags];
 

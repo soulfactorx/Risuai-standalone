@@ -70,6 +70,8 @@ export type requestDataResponse = {
     type: 'success'|'fail'
     result: string
     noRetry?: boolean,
+    /** 안전 분류기 거절 (같은 모델로 다시 보내도 결과가 같으므로 재시도하지 않고 다음 대체 모델로 넘어간다) */
+    refusal?: boolean,
     special?: {
         emotion?: string
     },
@@ -323,6 +325,14 @@ export async function requestChatData(arg:requestDataArgument, model:ModelModeEx
                 } : da
             }
     
+            // 거절 응답은 같은 모델로 재시도하지 않는다. 대체 모델이 설정되어 있으면 다음 모델로 넘어간다.
+            if(da.refusal){
+                if(fallbackIndex === fallBackModels.length-1){
+                    return da
+                }
+                break
+            }
+
             if(da.failByServerError){
                 await sleep(1000)
                 if(db.antiServerOverloads){

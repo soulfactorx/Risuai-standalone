@@ -228,8 +228,8 @@
                 }
 
                 if(provider === 'claude'){
-                    DBState.db.aiModel = 'claude-sonnet-4-6'
-                    DBState.db.subModel = 'claude-sonnet-4-6'
+                    DBState.db.aiModel = 'claude-sonnet-5-5'
+                    DBState.db.subModel = 'claude-sonnet-5-5'
                 }
 
                 if(provider === 'openai'){
